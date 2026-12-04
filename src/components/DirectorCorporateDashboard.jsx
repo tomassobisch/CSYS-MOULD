@@ -794,6 +794,8 @@ export default function DirectorCorporateDashboard({ userProfile }) {
       .map((c) => String(c.leadId))
   );
   const isContacted = (lead) => contactedIds.has(String(lead.id));
+  // Mi Cartera (armado de propuestas): sin las empresas que ya fueron contactadas
+  const pendingFavoriteLeads = favoriteLeads.filter((lead) => !isContacted(lead));
   const leadsBase = showOnlyFavorites
     ? [
         ...dbStartups.filter((l) => favoriteIds.has(l.id)),
@@ -1518,10 +1520,10 @@ export default function DirectorCorporateDashboard({ userProfile }) {
                   showOnlyFavorites ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:text-white'
                 }`}
               >
-                <Star className={`w-3.5 h-3.5 ${showOnlyFavorites ? 'fill-slate-950' : ''}`} /> Mi Cartera ({favoriteLeads.length})
+                <Star className={`w-3.5 h-3.5 ${showOnlyFavorites ? 'fill-slate-950' : ''}`} /> Mi Cartera ({pendingFavoriteLeads.length})
               </button>
             </div>
-            {showOnlyFavorites && favoriteLeads.length === 0 && (
+            {showOnlyFavorites && pendingFavoriteLeads.length === 0 && (
               <span className="text-[11px] text-slate-400">
                 Aún no tienes empresas en tu cartera: márcalas con la estrella ⭐ para verlas aquí.
               </span>
@@ -1586,7 +1588,7 @@ export default function DirectorCorporateDashboard({ userProfile }) {
                       : 'bg-black text-slate-300 border border-slate-800 hover:text-white'
                   }`}
                 >
-                  <Star className="w-4 h-4 text-amber-400" /> Mi Cartera ({favoriteLeads.length})
+                  <Star className="w-4 h-4 text-amber-400" /> Mi Cartera ({pendingFavoriteLeads.length})
                 </button>
 
                 <button
@@ -2008,12 +2010,12 @@ export default function DirectorCorporateDashboard({ userProfile }) {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shadow-md">
-                      {favoriteLeads.length} {favoriteLeads.length === 1 ? 'Empresa en Cartera' : 'Empresas en Cartera'}
+                      {pendingFavoriteLeads.length} {pendingFavoriteLeads.length === 1 ? 'Empresa en Cartera' : 'Empresas en Cartera'}
                     </span>
                   </div>
                 </div>
 
-                {favoriteLeads.length === 0 ? (
+                {pendingFavoriteLeads.length === 0 ? (
                   <div className="text-center py-16 px-4 bg-black/60 rounded-3xl border border-dashed border-amber-500/40 space-y-4 shadow-xl">
                     <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
                       <Star className="w-8 h-8" />
@@ -2031,7 +2033,7 @@ export default function DirectorCorporateDashboard({ userProfile }) {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {favoriteLeads.map((lead) => {
+                    {pendingFavoriteLeads.map((lead) => {
                       const icpSource = lead.icpProfile
                         ? lead
                         : dbStartups.find((d) => d.id === lead.id && d.icpProfile) || ICP_BY_ID[lead.id] || {};
