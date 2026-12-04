@@ -255,7 +255,8 @@ INSTRUCCIONES ESTRICTAS:
 
   const discovered = candidates.map((lead, idx) => ({
     ...lead,
-    id: `discovered-${Date.now()}-${idx}`,
+    // Se conserva el ID del catálogo: así la misma empresa no se duplica en cada búsqueda
+    id: lead.id || `discovered-${Date.now()}-${idx}`,
     verifiedStatus: '🟢 Empresa Real Verificada en Catálogo ICP',
     isExpandedCatalog: true
   }));

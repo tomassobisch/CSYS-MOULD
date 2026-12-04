@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Mail, CalendarClock, CalendarPlus, Send, Trash2, Users, AlertTriangle, MessageSquare,
-  Trophy, Percent, History, ChevronDown, Globe, Phone, Inbox, ArrowRight
+  Trophy, Percent, History, ChevronDown, Globe, Phone, Inbox, ArrowRight, RotateCcw
 } from 'lucide-react';
 import {
   CRM_STATUSES, CLOSED_STATUSES, activeContacts, startOfToday, googleCalendarReminderUrl
@@ -51,7 +51,7 @@ const isDue = (c) => {
 // ------------------------------------------------------------------------------
 // Carpeta "Contactadas" (Bot 1): empresas a las que ya se les envió correo
 // ------------------------------------------------------------------------------
-export function ContactedFolder({ contacts, onOpenCrm }) {
+export function ContactedFolder({ contacts, onOpenCrm, onReturnToPortfolio }) {
   const list = activeContacts(contacts);
 
   return (
@@ -106,6 +106,16 @@ export function ContactedFolder({ contacts, onOpenCrm }) {
                 <p><strong className="text-slate-400">Primer contacto:</strong> {fmtDate(c.firstContactAt)} · <strong className="text-slate-400">Correos enviados:</strong> {(c.touches || []).length}</p>
                 <p><strong className="text-slate-400">Próximo seguimiento:</strong> {CLOSED_STATUSES.includes(c.status) ? '—' : fmtDate(c.nextFollowUpAt)}</p>
               </div>
+              {onReturnToPortfolio && (
+                <button
+                  type="button"
+                  onClick={() => onReturnToPortfolio(c)}
+                  className="w-full px-3 py-2 rounded-xl bg-amber-950/40 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/50 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  title="Quitar de Contactadas y volver a ponerla en Mi Cartera"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Volver a Mi Cartera
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -134,7 +144,7 @@ const FILTERS = [
   ...Object.entries(CRM_STATUSES).map(([id, s]) => ({ id, label: s.label }))
 ];
 
-export function CrmFollowUpPanel({ contacts, onUpdateContact, onRemoveContact, onSendFollowUp }) {
+export function CrmFollowUpPanel({ contacts, onUpdateContact, onRemoveContact, onSendFollowUp, onReturnToPortfolio }) {
   const [filter, setFilter] = useState('all');
   const [openHistory, setOpenHistory] = useState(null);
   const list = useMemo(() => activeContacts(contacts), [contacts]);
@@ -360,10 +370,20 @@ export function CrmFollowUpPanel({ contacts, onUpdateContact, onRemoveContact, o
                     <History className="w-3.5 h-3.5" /> Historial ({touches.length})
                     <ChevronDown className={`w-3 h-3 transition-transform ${openHistory === c.leadId ? 'rotate-180' : ''}`} />
                   </button>
+                  {onReturnToPortfolio && (
+                    <button
+                      type="button"
+                      onClick={() => onReturnToPortfolio(c)}
+                      className="ml-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-amber-950 text-amber-300 border border-amber-500/40 font-bold text-[11px] flex items-center gap-1.5 transition-all cursor-pointer"
+                      title="Quitar de Contactadas y volver a ponerla en Mi Cartera"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Volver a Mi Cartera
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onRemoveContact(c)}
-                    className="ml-auto px-3 py-2 rounded-xl bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-800 font-bold text-[11px] flex items-center gap-1.5 transition-all cursor-pointer"
+                    className={`${onReturnToPortfolio ? '' : 'ml-auto '}px-3 py-2 rounded-xl bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-800 font-bold text-[11px] flex items-center gap-1.5 transition-all cursor-pointer`}
                     title="Quitar del CRM"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Quitar

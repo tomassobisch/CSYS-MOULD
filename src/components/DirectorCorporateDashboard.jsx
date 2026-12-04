@@ -10,6 +10,7 @@ import { IcpBadge, ContactedFolder, CrmFollowUpPanel } from './CrmPanel';
 import { getDecisionMaker, getGreetingName, genericGreeting } from '../lib/decisionMaker';
 import { SIGNATURE_HTML, copyEmailWithSignature, openComposeWithSignature, signatureCopyMessage, isSignatureInMailClient, setSignatureInMailClient } from '../data/emailSignature';
 import { getGeminiApiKey, saveGeminiApiKey, searchCompaniesOnWeb } from '../lib/geminiSearchService';
+import { companyKeys, dedupeLeads } from '../lib/leadIdentity';
 
 // Tipo de empresa (Perfil ICP) por id, para recuperar la etiqueta en favoritos guardados
 const ICP_BY_ID = Object.fromEntries(
@@ -197,7 +198,8 @@ export default function DirectorCorporateDashboard({ userProfile }) {
                 combined.push(p);
               }
             });
-            return combined;
+            // Una sola ficha por empresa (Supabase guarda copias antiguas con otros IDs)
+            return dedupeLeads(combined);
           });
         }
       } catch (err) {
@@ -321,6 +323,26 @@ export default function DirectorCorporateDashboard({ userProfile }) {
       fixed.nextFollowUpAt = addDays(new Date(), DEFAULT_FOLLOW_UP_DAYS);
     }
     setCrmContacts((prev) => saveContact(prev, fixed));
+  };
+
+  // Devuelve una empresa contactada a Mi Cartera (sale de Contactadas y vuelve a las listas)
+  const returnContactToPortfolio = (contact) => {
+    setCrmContacts((prev) => removeContact(prev, contact.leadId));
+    const lead =
+      dbStartups.find((l) => String(l.id) === String(contact.leadId)) ||
+      favoriteLeads.find((l) => String(l.id) === String(contact.leadId)) || {
+        id: contact.leadId,
+        company: contact.company,
+        email: contact.email,
+        contactPerson: contact.contactPerson,
+        phone: contact.phone,
+        website: contact.website,
+        addressFull: contact.country,
+        icpProfile: contact.icpProfile,
+        icpProfileName: contact.icpProfileName
+      };
+    if (!favoriteLeads.some((f) => String(f.id) === String(lead.id))) toggleFavoriteLead(lead);
+    setTimeout(() => showNotification(`↩️ "${contact.company}" ha vuelto a Mi Cartera`), 50);
   };
 
   const removeCrmContact = (contact) => {
@@ -611,13 +633,16 @@ export default function DirectorCorporateDashboard({ userProfile }) {
       });
 
       if (result && result.leads && result.leads.length > 0) {
-        const safeNewLeads = result.leads.filter(l => !isCompanyBlacklisted(l.company));
+        const existingKeys = new Set(dbStartups.flatMap(companyKeys));
+        const safeNewLeads = dedupeLeads(result.leads.filter(l => !isCompanyBlacklisted(l.company)))
+          .filter(n => !companyKeys(n).some(k => existingKeys.has(k)));
 
-        setDbStartups(prev => {
-          const existingNames = new Set(prev.map(p => (p.company || '').toLowerCase()));
-          const uniqueNew = safeNewLeads.filter(n => !existingNames.has((n.company || '').toLowerCase()));
-          return [...uniqueNew, ...prev];
-        });
+        if (safeNewLeads.length === 0) {
+          showNotification('✅ Esas empresas ya están en el panel (no se han duplicado).');
+          return;
+        }
+
+        setDbStartups(prev => dedupeLeads([...safeNewLeads, ...prev]));
 
         try {
           const payloadLeads = safeNewLeads.map(lead => ({
@@ -660,7 +685,7 @@ export default function DirectorCorporateDashboard({ userProfile }) {
           console.warn('Supabase sync notice:', dbErr);
         }
 
-        showNotification(result.message || `🎉 ¡${safeNewLeads.length} empresas añadidas al panel!`);
+        showNotification(`🎉 ¡${safeNewLeads.length} empresas nuevas añadidas al panel!`);
 
         const todayStr = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
         const botReply = `[BOT 1 - RASTREADOR WEB]: Prospección online del ${todayStr} completada. Se han incorporado ${safeNewLeads.length} empresas reales a la cartera con sus correos y sitios web oficiales verificados.`;
@@ -793,14 +818,21 @@ export default function DirectorCorporateDashboard({ userProfile }) {
       .filter((c) => c && !c.deleted)
       .map((c) => String(c.leadId))
   );
-  const isContacted = (lead) => contactedIds.has(String(lead.id));
+  // También por empresa: si se contactó una copia con otro ID, cuenta como contactada
+  const contactedKeys = new Set(
+    Object.values(crmContacts)
+      .filter((c) => c && !c.deleted)
+      .flatMap((c) => companyKeys(c))
+  );
+  const isContacted = (lead) =>
+    contactedIds.has(String(lead.id)) || companyKeys(lead).some((k) => contactedKeys.has(k));
   // Mi Cartera (armado de propuestas): sin las empresas que ya fueron contactadas
-  const pendingFavoriteLeads = favoriteLeads.filter((lead) => !isContacted(lead));
+  const pendingFavoriteLeads = dedupeLeads(favoriteLeads).filter((lead) => !isContacted(lead));
   const leadsBase = showOnlyFavorites
-    ? [
+    ? dedupeLeads([
         ...dbStartups.filter((l) => favoriteIds.has(l.id)),
         ...favoriteLeads.filter((f) => !dbStartups.some((d) => d.id === f.id))
-      ]
+      ])
     : dbStartups;
 
   const filteredStartups = leadsBase.filter(lead => {
@@ -1994,7 +2026,7 @@ export default function DirectorCorporateDashboard({ userProfile }) {
 
             {/* BOT 1 MI CARTERA (FAVORITES) VIEW */}
             {scoutingSubTab === 'contacted' && (
-              <ContactedFolder contacts={crmContacts} onOpenCrm={() => setActiveBot('china')} />
+              <ContactedFolder contacts={crmContacts} onOpenCrm={() => setActiveBot('china')} onReturnToPortfolio={returnContactToPortfolio} />
             )}
 
             {scoutingSubTab === 'portfolio' && (
@@ -2442,6 +2474,7 @@ export default function DirectorCorporateDashboard({ userProfile }) {
             onUpdateContact={updateCrmContact}
             onRemoveContact={removeCrmContact}
             onSendFollowUp={sendCrmFollowUp}
+            onReturnToPortfolio={returnContactToPortfolio}
           />
         )}
 
