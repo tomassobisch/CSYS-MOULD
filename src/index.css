@@ -288,3 +288,164 @@ html {
   .reveal { opacity: 1; }
   .tech-grid-bg::before, .tech-grid-bg::after, .text-gradient-amber, .cta-pulse::before { animation: none; }
 }
+
+/* ==============================================================================
+   PANEL INTERNO · TEMA "GLASS" CLARO (cristal esmerilado + naranja CSYS)
+   Se activa con la clase .glass-ui en el contenedor del panel del Director.
+   Reasigna la paleta de Tailwind solo dentro del panel: los fondos oscuros pasan
+   a cristal blanco translúcido, los textos claros a tonos oscuros y el cian a
+   naranja de marca. No usa backdrop-filter en las tarjetas (el fondo ya va
+   desenfocado), así los modales "fixed" siguen funcionando.
+   ============================================================================== */
+.glass-ui {
+  --glass-ink: #2b1e17;
+  --glass-brand: #F5A21D;
+
+  /* Neutros: oscuro -> cristal / tinta */
+  --color-white: #2b1e17;
+  --color-black: rgba(255, 255, 255, 0.52);
+  --color-slate-950: rgba(255, 255, 255, 0.6);
+  --color-slate-900: rgba(255, 255, 255, 0.46);
+  --color-slate-800: rgba(255, 255, 255, 0.78);
+  --color-slate-700: rgba(120, 86, 62, 0.22);
+  --color-slate-600: #8c7a6e;
+  --color-slate-500: #8c7a6e;
+  --color-slate-400: #6f5d52;
+  --color-slate-300: #55453c;
+  --color-slate-200: #3e3028;
+  --color-slate-100: #2b1e17;
+  --color-slate-50: #2b1e17;
+  --color-gray-400: #6f5d52;
+  --color-gray-300: #55453c;
+
+  /* Cian -> naranja CSYS (acento principal) */
+  --color-cyan-50: #fff8ec;
+  --color-cyan-100: #ffefd4;
+  --color-cyan-200: #8f4b05;
+  --color-cyan-300: #a85a06;
+  --color-cyan-400: #c26a07;
+  --color-cyan-500: #F5A21D;
+  --color-cyan-600: #e0900f;
+  --color-cyan-700: #a85a06;
+  --color-cyan-800: #fde3bb;
+  --color-cyan-900: #feecd2;
+  --color-cyan-950: #fff4e3;
+
+  --color-amber-200: #8f4b05;
+  --color-amber-300: #a85a06;
+  --color-amber-400: #c26a07;
+  --color-amber-500: #F5A21D;
+  --color-amber-600: #e0900f;
+  --color-amber-800: #fde3bb;
+  --color-amber-900: #feecd2;
+  --color-amber-950: #fff4e3;
+
+  --color-orange-300: #c2410c;
+  --color-orange-400: #ea580c;
+  --color-orange-900: #ffedd5;
+  --color-orange-950: #fff7ed;
+  --color-yellow-300: #a16207;
+  --color-yellow-400: #ca8a04;
+  --color-yellow-900: #fef9c3;
+  --color-yellow-950: #fefce8;
+
+  /* Resto de acentos: tonos claros -> oscuros legibles, fondos oscuros -> tintes */
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-emerald-800: #bff0d9;
+  --color-emerald-900: #d5f5e6;
+  --color-emerald-950: #e9faf1;
+  --color-green-300: #15803d;
+  --color-green-400: #16a34a;
+  --color-green-900: #dcfce7;
+  --color-green-950: #f0fdf4;
+  --color-violet-300: #6d28d9;
+  --color-violet-400: #7c3aed;
+  --color-violet-800: #ddd0fb;
+  --color-violet-900: #ebe3fd;
+  --color-violet-950: #f4effe;
+  --color-purple-300: #7e22ce;
+  --color-purple-400: #9333ea;
+  --color-purple-900: #f3e8ff;
+  --color-purple-950: #faf5ff;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4f46e5;
+  --color-indigo-900: #e0e7ff;
+  --color-indigo-950: #eef2ff;
+  --color-blue-300: #1d4ed8;
+  --color-blue-400: #2563eb;
+  --color-blue-800: #c9dafd;
+  --color-blue-900: #dbe7fe;
+  --color-blue-950: #eef4ff;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0284c7;
+  --color-sky-900: #e0f2fe;
+  --color-sky-950: #f0f9ff;
+  --color-teal-300: #0f766e;
+  --color-teal-400: #0d9488;
+  --color-teal-900: #ccfbf1;
+  --color-teal-950: #f0fdfa;
+  --color-red-300: #b91c1c;
+  --color-red-400: #dc2626;
+  --color-red-800: #fbcaca;
+  --color-red-900: #fde0e0;
+  --color-red-950: #fef0f0;
+  --color-rose-300: #be123c;
+  --color-rose-400: #e11d48;
+  --color-rose-900: #ffe4e6;
+  --color-rose-950: #fff1f2;
+  --color-pink-300: #be185d;
+  --color-pink-400: #db2777;
+  --color-pink-900: #fce7f3;
+  --color-pink-950: #fdf2f8;
+
+  color: var(--glass-ink);
+  isolation: isolate;
+}
+
+/* Fondo: foto real del taller muy desenfocada bajo un velo cálido */
+.glass-ui-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 700px at 12% 8%, rgba(255, 214, 160, 0.55), transparent 60%),
+    radial-gradient(900px 600px at 92% 88%, rgba(245, 162, 29, 0.28), transparent 60%),
+    linear-gradient(180deg, rgba(250, 244, 237, 0.72), rgba(238, 226, 214, 0.78)),
+    url('/multimedia/factory_plant_llinars.jpg') center / cover no-repeat;
+  filter: blur(28px) saturate(1.15);
+  transform: scale(1.12);
+}
+
+/* Tarjetas de cristal: borde de luz, brillo interior y sombra suave */
+.glass-ui :is(.bg-black, .bg-slate-950, .bg-slate-900, [class*="bg-black/"], [class*="bg-slate-950/"], [class*="bg-slate-900/"]):is([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 18px 40px -22px rgba(90, 50, 20, 0.35);
+}
+.glass-ui :is([class*="rounded-2xl"], [class*="rounded-3xl"]) {
+  transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+/* Capas a pantalla completa (modales): velo de cristal claro */
+.glass-ui .fixed.inset-0 {
+  background-color: rgba(246, 238, 229, 0.62) !important;
+}
+
+/* Excepciones: blanco real y texto sobre botones de color */
+.glass-ui .bg-white { background-color: #ffffff; }
+.glass-ui .border-white { border-color: #ffffff; }
+.glass-ui .text-slate-950,
+.glass-ui .text-black { color: #1f1410; }
+.glass-ui .text-white:is([class*="bg-violet-5"], [class*="bg-violet-6"], [class*="bg-red-5"], [class*="bg-red-6"], [class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-emerald-6"], [class*="bg-indigo-6"], [class*="bg-purple-6"]),
+.glass-ui :is([class*="bg-violet-6"], [class*="bg-red-6"], [class*="bg-blue-6"]) .text-white { color: #ffffff; }
+
+.glass-ui option { background: #ffffff; color: #2b1e17; }
+.glass-ui ::placeholder { color: #9b897d; }
+.glass-ui ::selection { background: rgba(245, 162, 29, 0.35); }
+.glass-ui :is(.bg-slate-100, .bg-slate-200, .bg-slate-50) { background-color: #ffffff; box-shadow: 0 4px 14px -6px rgba(90, 50, 20, 0.35); }
+/* El logo blanco se vuelve oscuro sobre el cristal claro */
+.glass-ui img[src*="logo_blanco"] { filter: invert(1) brightness(0.35) sepia(0.4); }

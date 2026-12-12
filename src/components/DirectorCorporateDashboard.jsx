@@ -909,7 +909,8 @@ export default function DirectorCorporateDashboard({ userProfile }) {
   const themeBadgeBg = isBot2 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : isBot3 ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
 
   return (
-    <div className="min-h-screen bg-black text-slate-100 pt-24 pb-16 space-y-12 relative">
+    <div className="glass-ui min-h-screen text-slate-100 pt-24 pb-16 space-y-12 relative">
+      <div className="glass-ui-bg" aria-hidden="true" />
       
       {/* REAL-TIME TOAST NOTIFICATION FOR SUPABASE ACTION LOGGING */}
       {actionNotification && (
